@@ -1,14 +1,20 @@
-const validateQuery = (schema) => (req, res, next) => {
-  const { error, value } = schema.validate(req.query, {
-    abortEarly: false,
-    allowUnknown: false,
-    stripUnknown: true,
-  });
+import InvariantError from '../exceptions/invariant-error.js';
 
-  if (error) return next(error);
-
-  req.validated = value;
-  next();
+const validate = (schema) => (req, res, next) => {
+  const { error } = schema.validate(req.body);
+  if (error) {
+    return next(new InvariantError(error.message));
+  }
+  return next();
 };
 
-export default validateQuery;
+export const validateQuery = (schema) => (req, res, next) => {
+  const { error } = schema.validate(req.query);
+  if (error) {
+    return next(new InvariantError(error.message));
+  }
+  return next();
+};
+
+export { validate };
+export default validate;
